@@ -2054,7 +2054,7 @@ function App() {
   const [selectedPort, setSelectedPort] = useState<LinkEnd | null>(null)
   const [activeDevice, setActiveDevice] = useState<DeviceId | null>(null)
   const [player, setPlayer] = useState<PlayerPosition>({ ...LABS[0].startPosition, facing: 'right' })
-  const [legacyMode, setLegacyMode] = useState(true)
+  const [legacyMode, setLegacyMode] = useState(false)
   const [activeMission, setActiveMission] = useState(0)
   const [completedByLab, setCompletedByLab] = useState<Record<string, number[]>>(
     () => loadProgress().completedByLab,
