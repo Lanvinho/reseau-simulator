@@ -558,7 +558,7 @@ def scene_terminal(t, dur):
     for x in range(0, 820):
         a = int(236 * (1 - x / 820) ** 1.25)
         od.line((x, 0, x, H), fill=(7, 10, 17, a))
-    frame.alpha_composite(overlay)
+    frame.paste(overlay, (0, 0), overlay)
 
     d = ImageDraw.Draw(frame, "RGBA")
     p = fade(t, 0.0, 0.7)
