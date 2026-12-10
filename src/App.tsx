@@ -2571,8 +2571,6 @@ function App() {
           <button className="icon-button help-button" aria-label="Aide" onClick={() => setNotice('Choisissez un labo dans la liste, puis configurez les équipements depuis la console IOS.')}>
             <CircleHelp size={17} />
           </button>
-          <div className="user-avatar">KL</div>
-          <ChevronDown size={14} className="muted-icon" />
         </div>
       </header>
 
