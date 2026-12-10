@@ -551,10 +551,10 @@ def scene_terminal(t, dur):
     if "terminal_crop" not in ASSETS:
         scale = ASSETS["terminal"].width / 3200
         ASSETS["terminal_crop"] = ASSETS["terminal"].crop(
-            (int(1112 * scale), int(700 * scale), int(2552 * scale), int(1230 * scale)))
+            (int(1400 * scale), int(880 * scale), int(2545 * scale), int(1535 * scale)))
 
     p_panel = fade(t, 0.15, 0.8)
-    draw_panel(frame, ASSETS["terminal_crop"], (700, 224, 1120, 404),
+    draw_panel(frame, ASSETS["terminal_crop"], (700, 170, 1120, 600),
                zoom=1.0 + 0.02 * ease_out(t / dur), focus=(0.5, 0.5),
                radius=18, alpha=int(255 * p_panel))
 
@@ -593,28 +593,28 @@ def scene_terminal(t, dur):
 
     # Bandeau de saisie animé sous la capture : montre le terminal « en action ».
     p = fade(t, 0.6, 0.7)
-    d.rounded_rectangle((700, 690, 1820, 890), radius=16,
+    d.rounded_rectangle((700, 802, 1820, 954), radius=16,
                         fill=(9, 13, 21, int(225 * p)),
                         outline=(255, 255, 255, int(28 * p)), width=1)
-    draw_text(d, 732, 710, "TERMINAL IOS · COMMANDE EN DIRECT", font("bold", 11),
+    draw_text(d, 728, 816, "TERMINAL IOS · COMMANDE EN DIRECT", font("bold", 11),
               (*FAINT, int(220 * p)), tracking=2)
     prompt = "R1# "
     command = "show ip interface brief"
     typed = command[: max(0, int((t - 1.0) * 20))]
-    draw_text(d, 732, 740, prompt, font("mono_bold", 22), (*GREEN, int(255 * p)))
-    px = 732 + font("mono_bold", 22).getlength(prompt)
-    draw_text(d, px, 740, typed, font("mono", 22), (*INK, int(255 * p)))
-    cursor_x = px + font("mono", 22).getlength(typed)
+    draw_text(d, 728, 838, prompt, font("mono_bold", 20), (*GREEN, int(255 * p)))
+    px = 728 + font("mono_bold", 20).getlength(prompt)
+    draw_text(d, px, 838, typed, font("mono", 20), (*INK, int(255 * p)))
+    cursor_x = px + font("mono", 20).getlength(typed)
     if (t * 2) % 2 < 1:
-        d.rectangle((cursor_x + 2, 742, cursor_x + 12, 766), fill=(*CYAN, int(220 * p)))
+        d.rectangle((cursor_x + 2, 840, cursor_x + 11, 862), fill=(*CYAN, int(220 * p)))
     if t > 2.2:
         a = fade(t, 2.2, 0.4)
-        draw_text(d, 732, 790, "GigabitEthernet0/0   192.168.10.1   YES manual up   up",
-                  font("mono", 18), (*MUTED, int(255 * a)))
-        draw_text(d, 732, 824, "GigabitEthernet0/1   unassigned      YES manual down down",
-                  font("mono", 18), (*FAINT, int(255 * a)))
-        draw_text(d, 732, 858, "→ interface active, lien opérationnel",
-                  font("regular", 16), (*GREEN, int(235 * a)))
+        draw_text(d, 728, 878, "GigabitEthernet0/0   192.168.10.1   YES manual up   up",
+                  font("mono", 15), (*MUTED, int(255 * a)))
+        draw_text(d, 728, 904, "GigabitEthernet0/1   unassigned      YES manual down down",
+                  font("mono", 15), (*FAINT, int(255 * a)))
+        draw_text(d, 728, 928, "→ interface active, lien opérationnel",
+                  font("regular", 14), (*GREEN, int(235 * a)))
 
     draw_brand(frame)
     return frame.convert("RGB")
