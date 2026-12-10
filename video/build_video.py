@@ -158,7 +158,12 @@ def cover_crop(src: Image.Image, w: int, h: int, zoom=1.0, focus=(0.5, 0.5)):
 
 def alpha_paste(frame: Image.Image, im: Image.Image, pos):
     """Pose une image RGBA en respectant son alpha (fondu + coins arrondis)."""
-    frame.alpha_composite(im.convert("RGBA"), (int(pos[0]), int(pos[1])))
+    im = im.convert("RGBA")
+    pos = (int(pos[0]), int(pos[1]))
+    if frame.mode == "RGBA":
+        frame.alpha_composite(im, pos)
+    else:
+        frame.paste(im, pos, im)
 
 
 def draw_panel(frame, src, box, zoom=1.0, focus=(0.5, 0.5), radius=18,
@@ -448,7 +453,7 @@ def draw_logo(d, x, y, size, radius=None):
 
 # --- Scène 1 : titre -------------------------------------------------------
 def scene_intro(t, dur):
-    frame = ASSETS["bg"].copy().convert("RGBA")
+    frame = ASSETS["bg"].copy()
     draw_network_frame(frame, t, cx=1390, cy=500, spread=420, count=30, alpha=170)
 
     panel_alpha = int(255 * fade(t, 0.45, 0.8))
@@ -471,20 +476,20 @@ def scene_intro(t, dur):
     draw_text(d, 112, y + 164, "construisant.", font("bold", 70), (*ACCENT_SOFT, int(255 * p)))
 
     p = fade(t, 0.7, 0.7)
-    draw_text(d, 114, 514 + 14 * (1 - p), "Simulateur d'ateliers Cisco · CCNA 200-301",
+    draw_text(d, 114, 592 + 14 * (1 - p), "Simulateur d'ateliers Cisco · CCNA 200-301",
               font("regular", 27), (*MUTED, int(255 * p)))
     p = fade(t, 0.9, 0.7)
-    draw_paragraph(d, 114, 566 + 14 * (1 - p),
+    draw_paragraph(d, 114, 644 + 14 * (1 - p),
                    "Câblez, configurez et dépannez des topologies complètes dans un jeu de rôle technique.",
                    font("regular", 21), (*FAINT, int(255 * p)), 600, 32)
 
     p = fade(t, 1.15, 0.7)
     x = 114
     for label, icon in [("11 laboratoires", "shield"), ("Console IOS", "terminal"), ("100 % local", "globe")]:
-        w = draw_chip(d, x, 664 + 12 * (1 - p), label, icon, font("semibold", 17))
+        w = draw_chip(d, x, 736 + 12 * (1 - p), label, icon, font("semibold", 17))
         x += w + 12
 
-    draw_text(d, 114, 774, "NETLAB TRAINING CENTER · ENVIRONNEMENT LOCAL",
+    draw_text(d, 114, 838, "NETLAB TRAINING CENTER · ENVIRONNEMENT LOCAL",
               font("mono", 12), (*FAINT, 150), tracking=1.5)
     draw_brand(frame, 90)
     return frame.convert("RGB")
@@ -492,7 +497,7 @@ def scene_intro(t, dur):
 
 # --- Scène 2 : la salle ----------------------------------------------------
 def scene_room(t, dur):
-    frame = ASSETS["bg_fundamentals"].copy().convert("RGBA")
+    frame = ASSETS["bg_fundamentals"].copy()
     d = ImageDraw.Draw(frame, "RGBA")
 
     p = fade(t, 0.0, 0.7)
@@ -541,7 +546,7 @@ def scene_room(t, dur):
 
 # --- Scène 3 : console IOS ------------------------------------------------
 def scene_terminal(t, dur):
-    frame = ASSETS["bg_terminal"].copy().convert("RGBA")
+    frame = ASSETS["bg_terminal"].copy()
 
     # La capture entière, légèrement animée, occupe la droite de l'écran.
     img = cover_crop(ASSETS["terminal"], W, H, 1.06 + 0.03 * ease_out(t / dur), (0.62, 0.54))
@@ -630,7 +635,7 @@ def build_lab_card(index):
 
 
 def scene_labs(t, dur):
-    frame = ASSETS["bg"].copy().convert("RGBA")
+    frame = ASSETS["bg"].copy()
     d = ImageDraw.Draw(frame, "RGBA")
 
     p = fade(t, 0.0, 0.7)
@@ -691,7 +696,7 @@ def scene_labs(t, dur):
 
 # --- Scène 5 : missions ----------------------------------------------------
 def scene_missions(t, dur):
-    frame = ASSETS["bg_fundamentals"].copy().convert("RGBA")
+    frame = ASSETS["bg_fundamentals"].copy()
     d = ImageDraw.Draw(frame, "RGBA")
 
     p = fade(t, 0.0, 0.7)
@@ -748,7 +753,7 @@ def scene_missions(t, dur):
 
 # --- Scène 6 : services réseau -------------------------------------------
 def scene_services(t, dur):
-    frame = ASSETS["bg_services"].copy().convert("RGBA")
+    frame = ASSETS["bg_services"].copy()
     d = ImageDraw.Draw(frame, "RGBA")
 
     p = fade(t, 0.0, 0.7)
@@ -790,7 +795,7 @@ def scene_services(t, dur):
 
 # --- Scène 7 : local ------------------------------------------------------
 def scene_local(t, dur):
-    frame = ASSETS["bg_classic"].copy().convert("RGBA")
+    frame = ASSETS["bg_classic"].copy()
     d = ImageDraw.Draw(frame, "RGBA")
 
     p = fade(t, 0.0, 0.7)
@@ -836,7 +841,7 @@ def scene_local(t, dur):
 
 # --- Scène 8 : fin --------------------------------------------------------
 def scene_outro(t, dur):
-    frame = ASSETS["bg"].copy().convert("RGBA")
+    frame = ASSETS["bg"].copy()
     draw_network_frame(frame, t, cx=960, cy=470, spread=520, count=34, alpha=120)
     d = ImageDraw.Draw(frame, "RGBA")
 
