@@ -31,5 +31,28 @@
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
+  },
+  "build": {
+    "appId": "com.netlab.academy",
+    "productName": "Netlab Academy",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Netlab-Academy-${version}-portable.exe"
+    }
   }
 }
