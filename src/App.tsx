@@ -18,9 +18,7 @@ import {
   Gamepad2,
   GraduationCap,
   HardDrive,
-  House,
   Lightbulb,
-  BookOpen,
   LockKeyhole,
   Map,
   Monitor,
@@ -2584,12 +2582,6 @@ function App() {
             <button className="sidebar-link active"><Network size={17} /><span>Laboratoires</span><span className="active-indicator" /></button>
           </div>
           <div className="sidebar-divider" />
-          <div className="sidebar-section-heading">VOTRE PARCOURS</div>
-          <div className="course-card">
-            <div className="course-icon"><GraduationCap size={17} /></div>
-            <div><strong>CCNA 200-301</strong><small>6 domaines + 3 projets</small></div>
-            <ChevronRight size={14} className="muted-icon" />
-          </div>
           <div className="sidebar-section-heading mission-menu-heading">LABORATOIRES CCNA</div>
           <select
             className="chapter-select legacy-chapter-select"
