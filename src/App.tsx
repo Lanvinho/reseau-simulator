@@ -2574,7 +2574,6 @@ function App() {
             <CircleHelp size={17} />
           </button>
           <div className="user-avatar">KL</div>
-          <span className="user-name">Karma</span>
           <ChevronDown size={14} className="muted-icon" />
         </div>
       </header>
@@ -2582,9 +2581,7 @@ function App() {
       <div className="workspace">
         <aside className="left-sidebar">
           <div className="sidebar-primary">
-            <button className="sidebar-link"><House size={17} /><span>Accueil</span></button>
             <button className="sidebar-link active"><Network size={17} /><span>Laboratoires</span><span className="active-indicator" /></button>
-            <button className="sidebar-link"><BookOpen size={17} /><span>Parcours CCNA</span></button>
           </div>
           <div className="sidebar-divider" />
           <div className="sidebar-section-heading">VOTRE PARCOURS</div>
