@@ -943,10 +943,12 @@ def build_music(duration):
             break
         st = np.arange(seg_n) / SR
         env = np.ones(seg_n)
-        attack = int(1.4 * SR)
-        release = int(1.6 * SR)
-        env[:attack] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, attack))
-        env[-release:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, release))
+        attack = min(int(1.4 * SR), seg_n // 2)
+        release = min(int(1.6 * SR), seg_n - attack)
+        if attack > 1:
+            env[:attack] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, attack))
+        if release > 1:
+            env[-release:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, release))
         voice = np.zeros(seg_n, dtype=np.float64)
         for k, freq in enumerate(chord):
             detune = 0.12 * (k + 1)
