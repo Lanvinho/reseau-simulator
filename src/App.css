@@ -2000,9 +2000,7 @@ select:focus-visible {
   .brand-divider,
   .workspace-label,
   .topbar-center,
-  .help-button,
-  .user-name,
-  .topbar-actions > .muted-icon {
+  .help-button {
     display: none;
   }
 
