@@ -45,3 +45,9 @@ credentials.*
 *.njsproj
 *.sln
 *.sw?
+
+# Médias de présentation générés localement (non versionnés)
+video/captures/
+video/stills/
+video/audio/
+video/*.mp4
