@@ -1,27 +1,27 @@
 [
  [
   "01",
-  "Bienvenue dans Netlab Academy, le simulateur d'ateliers réseau conçu pour préparer la certification Cisco C-C-N-A 200 301."
+  "Bienvenue dans Netlab Academy, le simulateur d'ateliers réseau pour préparer le C-C-N-A 200 301."
  ],
  [
   "02",
-  "Fini les diaporamas : ici, vous incarnez un technicien dans une salle de simulation. Câblez routeurs, commutateurs, postes de travail et serveurs, puis activez chaque interface pour faire monter le réseau en production."
+  "Fini les diaporamas : ici, vous incarnez un technicien dans une salle de simulation. Câblez routeurs, commutateurs, postes et serveurs, puis activez chaque interface."
  ],
  [
   "03",
-  "La console Cisco I-O-S est intégrée. Modes utilisateur, privilégié, configuration, autocomplétion, historique, et toutes les commandes show de l'examen. Chaque commande modifie réellement les équipements et la topologie."
+  "La console Cisco I-O-S est intégrée : modes, autocomplétion, historique, et toutes les commandes show de l'examen. Chaque commande modifie réellement les équipements."
  ],
  [
   "04",
-  "Onze laboratoires indépendants couvrent tout le programme : fondamentaux, V-LAN et trunk, routage inter-VLAN, routage statique et O-S-P-F, services I-P, sécurité, dépannage, A-P-I REST, et un examen final de douze équipements."
+  "Onze laboratoires couvrent tout le programme : V-LAN et trunk, routage et O-S-P-F, services I-P, sécurité, dépannage, A-P-I REST, jusqu'à un examen final de douze équipements."
  ],
  [
   "05",
-  "Chaque atelier propose des missions guidées : objectifs, indices et vérification automatique. Votre progression et votre chrono sont sauvegardés pour reprendre exactement où vous en étiez."
+  "Chaque atelier propose des missions guidées, des indices et une vérification automatique. Progression et chrono sont sauvegardés pour reprendre où vous en étiez."
  ],
  [
   "06",
-  "Ping, D-H-C-P, D-N-S, N-A-T et P-A-T, A-C-L, S-S-H, jusqu'aux A-P-I REST en JSON : les services réseau répondent vraiment. Vous diagnostiquez comme sur du matériel."
+  "Ping, D-H-C-P, D-N-S, N-A-T, A-C-L, S-S-H, jusqu'aux A-P-I REST en JSON : les services répondent vraiment. Vous diagnostiquez comme sur du matériel."
  ],
  [
   "07",
