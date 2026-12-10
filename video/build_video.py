@@ -127,14 +127,14 @@ def draw_paragraph(d, x, y, text, f, fill, max_width, line_height, max_alpha=255
 # ---------------------------------------------------------------------------
 # Primitive graphiques
 # ---------------------------------------------------------------------------
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=256)
 def rounded_mask(w: int, h: int, radius: int) -> Image.Image:
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=radius, fill=255)
     return mask
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=256)
 def panel_shadow(w: int, h: int, radius: int = 20) -> Image.Image:
     pad = 90
     img = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
@@ -675,6 +675,7 @@ def scene_labs(t, dur):
             continue
         dist = abs(cx - 960)
         scale = 1.0 - 0.13 * min(1.0, dist / 900)
+        scale = round(scale / 0.02) * 0.02
         alpha = int(255 * (1 - 0.55 * min(1.0, dist / 900)))
         cw = int(card.width * scale)
         chh = int(card.height * scale)
