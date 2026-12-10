@@ -548,17 +548,15 @@ def scene_room(t, dur):
 def scene_terminal(t, dur):
     frame = ASSETS["bg_terminal"].copy()
 
-    # La capture entière, légèrement animée, occupe la droite de l'écran.
-    img = cover_crop(ASSETS["terminal"], W, H, 1.06 + 0.03 * ease_out(t / dur), (0.62, 0.54))
-    frame.paste(img, (0, 0))
+    if "terminal_crop" not in ASSETS:
+        scale = ASSETS["terminal"].width / 3200
+        ASSETS["terminal_crop"] = ASSETS["terminal"].crop(
+            (int(1112 * scale), int(700 * scale), int(2552 * scale), int(1230 * scale)))
 
-    # Voile dégradé à gauche pour la lisibilité du texte.
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    for x in range(0, 820):
-        a = int(236 * (1 - x / 820) ** 1.25)
-        od.line((x, 0, x, H), fill=(7, 10, 17, a))
-    frame.paste(overlay, (0, 0), overlay)
+    p_panel = fade(t, 0.15, 0.8)
+    draw_panel(frame, ASSETS["terminal_crop"], (700, 224, 1120, 404),
+               zoom=1.0 + 0.02 * ease_out(t / dur), focus=(0.5, 0.5),
+               radius=18, alpha=int(255 * p_panel))
 
     d = ImageDraw.Draw(frame, "RGBA")
     p = fade(t, 0.0, 0.7)
@@ -589,13 +587,35 @@ def scene_terminal(t, dur):
         draw_text(d, 660 - 12, yy + 14, caption, font("regular", 13),
                   (*FAINT, int(210 * a)), anchor="ra")
 
-    # Curseur clignotant
-    if (t * 2) % 2 < 1:
-        d.rectangle((136, 486 + 5 * 56 + 14, 145, 486 + 5 * 56 + 32), fill=(*CYAN, 220))
-
     p = fade(t, 1.5, 0.7)
     draw_text(d, 104, 812, "Chaque commande modifie réellement la topologie.",
               font("regular", 16), (*FAINT, int(255 * p)))
+
+    # Bandeau de saisie animé sous la capture : montre le terminal « en action ».
+    p = fade(t, 0.6, 0.7)
+    d.rounded_rectangle((700, 690, 1820, 890), radius=16,
+                        fill=(9, 13, 21, int(225 * p)),
+                        outline=(255, 255, 255, int(28 * p)), width=1)
+    draw_text(d, 732, 710, "TERMINAL IOS · COMMANDE EN DIRECT", font("bold", 11),
+              (*FAINT, int(220 * p)), tracking=2)
+    prompt = "R1# "
+    command = "show ip interface brief"
+    typed = command[: max(0, int((t - 1.0) * 20))]
+    draw_text(d, 732, 740, prompt, font("mono_bold", 22), (*GREEN, int(255 * p)))
+    px = 732 + font("mono_bold", 22).getlength(prompt)
+    draw_text(d, px, 740, typed, font("mono", 22), (*INK, int(255 * p)))
+    cursor_x = px + font("mono", 22).getlength(typed)
+    if (t * 2) % 2 < 1:
+        d.rectangle((cursor_x + 2, 742, cursor_x + 12, 766), fill=(*CYAN, int(220 * p)))
+    if t > 2.2:
+        a = fade(t, 2.2, 0.4)
+        draw_text(d, 732, 790, "GigabitEthernet0/0   192.168.10.1   YES manual up   up",
+                  font("mono", 18), (*MUTED, int(255 * a)))
+        draw_text(d, 732, 824, "GigabitEthernet0/1   unassigned      YES manual down down",
+                  font("mono", 18), (*FAINT, int(255 * a)))
+        draw_text(d, 732, 858, "→ interface active, lien opérationnel",
+                  font("regular", 16), (*GREEN, int(235 * a)))
+
     draw_brand(frame)
     return frame.convert("RGB")
 
@@ -688,8 +708,16 @@ def scene_labs(t, dur):
         x += w + 10
 
     p3 = fade(t, 1.2, 0.7)
-    draw_text(d, W / 2, 812, "Du premier câble à l'examen final : 11 laboratoires, 62 missions.",
-              font("regular", 18), (*FAINT, int(255 * p3)), anchor="ma")
+    stats = [("11", "laboratoires indépendants"), ("62", "missions guidées"),
+             ("6", "domaines officiels CCNA")]
+    for i, (number, label) in enumerate(stats):
+        cx = 530 + i * 430
+        a = fade(t, 1.2 + i * 0.12, 0.6)
+        draw_text(d, cx, 842 + 10 * (1 - a), number, font("bold", 42),
+                  (*INK, int(255 * a)), anchor="ma")
+        draw_text(d, cx, 900, label, font("regular", 15), (*MUTED, int(255 * a)), anchor="ma")
+    d.line((745, 850, 745, 928), fill=(255, 255, 255, int(30 * p3)), width=1)
+    d.line((1175, 850, 1175, 928), fill=(255, 255, 255, int(30 * p3)), width=1)
     draw_brand(frame)
     return frame.convert("RGB")
 
@@ -727,24 +755,24 @@ def scene_missions(t, dur):
 
     # Panneau de mission agrandi (coordonnées ramenées à l'échelle des captures)
     scale = ASSETS["fundamentals"].width / 3200
-    crop = ASSETS["fundamentals"].crop((int(20 * scale), int(100 * scale),
-                                        int(600 * scale), int(760 * scale)))
-    draw_panel(frame, crop, (1030, 150, 660, 748), zoom=1.02 + 0.03 * ease_out(t / dur),
+    crop = ASSETS["fundamentals"].crop((int(16 * scale), int(96 * scale),
+                                        int(736 * scale), int(820 * scale)))
+    draw_panel(frame, crop, (1030, 150, 680, 680), zoom=1.02 + 0.03 * ease_out(t / dur),
                focus=(0.5, 0.42), radius=18, alpha=int(255 * fade(t, 0.2, 0.8)))
 
     # Carte flottante « mission validée »
     a = fade(t, 3.2, 0.5)
     if a > 0:
-        yy = 792 - 16 * (1 - a)
-        d.rounded_rectangle((1128, yy, 1128 + 500, yy + 72), radius=14,
+        yy = 858 - 16 * (1 - a)
+        d.rounded_rectangle((1096, yy, 1096 + 500, yy + 72), radius=14,
                             fill=(10, 22, 18, int(238 * a)),
                             outline=(60, 203, 142, int(120 * a)), width=1)
-        d.rounded_rectangle((1144, yy + 16, 1184, yy + 56), radius=10,
+        d.rounded_rectangle((1112, yy + 16, 1152, yy + 56), radius=10,
                             fill=(60, 203, 142, int(38 * a)))
-        draw_icon(d, "check", 1151, yy + 22, 26, (*GREEN, int(255 * a)), 3)
-        draw_text(d, 1200, yy + 13, "MISSION VALIDÉE", font("bold", 13),
+        draw_icon(d, "check", 1119, yy + 22, 26, (*GREEN, int(255 * a)), 3)
+        draw_text(d, 1168, yy + 13, "MISSION VALIDÉE", font("bold", 13),
                   (*GREEN, int(255 * a)), tracking=2)
-        draw_text(d, 1200, yy + 33, "Objectif 1/1 · chrono 00:02:14", font("regular", 16),
+        draw_text(d, 1168, yy + 33, "Objectif 1/1 · chrono 00:02:14", font("regular", 16),
                   (*MUTED, int(255 * a)))
 
     draw_brand(frame)
