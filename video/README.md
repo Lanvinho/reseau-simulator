@@ -78,5 +78,7 @@ Les images de contrôle sont écrites dans `stills/`.
 - `stills/` — images de contrôle (générées).
 - `netlab-academy-presentation.mp4` — vidéo finale.
 
-Les dossiers `captures/`, `stills/`, `audio/` et les fichiers `.mp4` sont ignorés
-par Git : ils restent locaux et ne sont pas envoyés par l'auto-sync GitHub.
+Les dossiers `captures/`, `stills/`, `audio/`, `check/` et les fichiers `.mp4` sont
+désormais ignorés par Git pour les prochains ajouts. Les fichiers déjà versionnés
+par l'auto-sync GitHub restent dans le dépôt tant qu'ils ne sont pas retirés de
+l'index (`git rm --cached`).

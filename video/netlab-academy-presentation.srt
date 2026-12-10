@@ -1,0 +1,31 @@
+1
+00:00:00,750 --> 00:00:09,568
+Bienvenue dans Netlab Academy, le simulateur d'ateliers réseau pour préparer le C-C-N-A 200 301.
+
+2
+00:00:11,168 --> 00:00:25,272
+Fini les diaporamas : ici, vous incarnez un technicien dans une salle de simulation. Câblez routeurs, commutateurs, postes et serveurs, puis activez chaque interface.
+
+3
+00:00:26,872 --> 00:00:39,526
+La console Cisco I-O-S est intégrée : modes, autocomplétion, historique, et toutes les commandes show de l'examen. Chaque commande modifie réellement les équipements.
+
+4
+00:00:41,126 --> 00:00:55,487
+Onze laboratoires couvrent tout le programme : V-LAN et trunk, routage et O-S-P-F, services I-P, sécurité, dépannage, A-P-I REST, jusqu'à un examen final de douze équipements.
+
+5
+00:00:57,087 --> 00:01:09,174
+Chaque atelier propose des missions guidées, des indices et une vérification automatique. Progression et chrono sont sauvegardés pour reprendre où vous en étiez.
+
+6
+00:01:10,774 --> 00:01:25,449
+Ping, D-H-C-P, D-N-S, N-A-T, A-C-L, S-S-H, jusqu'aux A-P-I REST en JSON : les services répondent vraiment. Vous diagnostiquez comme sur du matériel.
+
+7
+00:01:27,049 --> 00:01:40,059
+L'application fonctionne entièrement en local, dans votre navigateur ou en version Electron. Aucun serveur, aucun compte : vos données restent sur votre machine.
+
+8
+00:01:41,659 --> 00:01:51,434
+Netlab Academy. Préparez le C-C-N-A 200 301 en construisant le réseau, une mission à la fois.
