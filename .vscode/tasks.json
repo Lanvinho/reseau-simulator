@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "GitHub auto-sync",
+      "type": "npm",
+      "script": "sync:watch",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "github-auto-sync",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^GitHub auto-sync: watching",
+          "endsPattern": "^GitHub auto-sync: stopped"
+        }
+      },
+      "presentation": {
+        "reveal": "silent",
+        "focus": false,
+        "panel": "dedicated"
+      },
+      "runOptions": {
+        "runOn": "folderOpen",
+        "instanceLimit": 1
+      }
+    }
+  ]
+}
