@@ -17,6 +17,7 @@ import argparse
 import math
 import os
 import subprocess
+from bisect import bisect_right
 import sys
 import wave
 from functools import lru_cache
@@ -155,18 +156,24 @@ def cover_crop(src: Image.Image, w: int, h: int, zoom=1.0, focus=(0.5, 0.5)):
     return src.crop((cx, cy, cx + cw, cy + ch)).resize((w, h), Image.Resampling.BILINEAR)
 
 
+def alpha_paste(frame: Image.Image, im: Image.Image, pos):
+    """Pose une image RGBA en respectant son alpha (fondu + coins arrondis)."""
+    frame.alpha_composite(im.convert("RGBA"), (int(pos[0]), int(pos[1])))
+
+
 def draw_panel(frame, src, box, zoom=1.0, focus=(0.5, 0.5), radius=18,
                shadow=True, alpha=255, border=26):
     x, y, w, h = box
-    img = cover_crop(src, w, h, zoom, focus)
-    if alpha < 255:
-        img = img.convert("RGBA")
-        img.putalpha(alpha)
+    img = cover_crop(src, w, h, zoom, focus).convert("RGBA")
     mask = rounded_mask(w, h, radius)
+    channel = Image.composite(img.getchannel("A"), Image.new("L", (w, h), 0), mask)
+    if alpha < 255:
+        channel = channel.point(lambda v: v * alpha // 255)
+    img.putalpha(channel)
     if shadow:
         sh = panel_shadow(w, h, radius)
-        frame.paste(sh, (x - 90, y - 74), sh)
-    frame.paste(img, (x, y), mask)
+        alpha_paste(frame, sh, (x - 90, y - 74))
+    alpha_paste(frame, img, (x, y))
     d = ImageDraw.Draw(frame, "RGBA")
     d.rounded_rectangle((x, y, x + w - 1, y + h - 1), radius=radius,
                         outline=(255, 255, 255, border), width=1)
@@ -407,7 +414,10 @@ def draw_network_frame(frame, t, cx=1400, cy=520, spread=430, count=26, alpha=15
     for (px, py) in pos:
         d.ellipse((px - 9, py - 9, px + 9, py + 9), fill=(109, 124, 255, 26))
         d.ellipse((px - 2.6, py - 2.6, px + 2.6, py + 2.6), fill=(170, 185, 255, 220))
-    frame.alpha_composite(overlay) if frame.mode == "RGBA" else frame.paste(overlay, (0, 0), overlay)
+    if frame.mode == "RGBA":
+        frame.alpha_composite(overlay)
+    else:
+        frame.paste(overlay, (0, 0), overlay)
 
 
 def draw_progress(frame, t_global, total, starts, durations):
@@ -643,16 +653,17 @@ def scene_labs(t, dur):
         alpha = int(255 * (1 - 0.55 * min(1.0, dist / 900)))
         cw = int(card.width * scale)
         chh = int(card.height * scale)
-        card_scaled = card.resize((cw, chh), Image.Resampling.BILINEAR)
+        card_scaled = card.resize((cw, chh), Image.Resampling.BILINEAR).convert("RGBA")
+        mask = rounded_mask(cw, chh, 16)
+        channel = Image.composite(card_scaled.getchannel("A"), Image.new("L", (cw, chh), 0), mask)
         if alpha < 255:
-            card_scaled = card_scaled.convert("RGBA")
-            card_scaled.putalpha(alpha)
+            channel = channel.point(lambda v: v * alpha // 255)
+        card_scaled.putalpha(channel)
         x = int(cx - cw / 2)
         y = int(base_y + (1 - scale) * 60)
-        mask = rounded_mask(cw, chh, 16)
         sh = panel_shadow(cw, chh, 16)
-        frame.paste(sh, (x - 90, y - 74), sh)
-        frame.paste(card_scaled, (x, y), mask)
+        alpha_paste(frame, sh, (x - 90, y - 74))
+        alpha_paste(frame, card_scaled, (x, y))
         d.rounded_rectangle((x, y, x + cw - 1, y + chh - 1), radius=16,
                             outline=(255, 255, 255, int(30 + 30 * (1 - min(1, dist / 900)))), width=1)
 
@@ -672,7 +683,7 @@ def scene_labs(t, dur):
         x += w + 10
 
     p3 = fade(t, 1.2, 0.7)
-    draw_text(d, W / 2, 812, "Du premier câble à l'examen final : 10 domaines, 60 missions.",
+    draw_text(d, W / 2, 812, "Du premier câble à l'examen final : 11 laboratoires, 62 missions.",
               font("regular", 18), (*FAINT, int(255 * p3)), anchor="ma")
     draw_brand(frame)
     return frame.convert("RGB")
@@ -709,8 +720,10 @@ def scene_missions(t, dur):
         draw_icon(d, icon, 112, yy + 7, 20, (*AMBER, int(255 * a)))
         draw_text(d, 154, yy + 2, label, font("regular", 20), (*INK, int(235 * a)))
 
-    # Panneau de mission agrandi
-    crop = ASSETS["fundamentals"].crop((22, 100, 566, 760))
+    # Panneau de mission agrandi (coordonnées ramenées à l'échelle des captures)
+    scale = ASSETS["fundamentals"].width / 3200
+    crop = ASSETS["fundamentals"].crop((int(20 * scale), int(100 * scale),
+                                        int(600 * scale), int(760 * scale)))
     draw_panel(frame, crop, (1030, 150, 660, 748), zoom=1.02 + 0.03 * ease_out(t / dur),
                focus=(0.5, 0.42), radius=18, alpha=int(255 * fade(t, 0.2, 0.8)))
 
@@ -854,12 +867,6 @@ def scene_outro(t, dur):
               font("mono", 13), (*ACCENT_SOFT, int(180 * p)), tracking=3.4, anchor="ma")
     draw_text(d, W / 2, 1002, "Netlab Academy · application locale", font("regular", 13),
               (*FAINT, int(120 * fade(t, 1.6, 0.8))), anchor="ma")
-
-    # fondu de sortie
-    out = smoothstep((t - (dur - 1.2)) / 1.2)
-    if out > 0:
-        black = Image.new("RGBA", (W, H), (0, 0, 0, int(255 * out)))
-        frame.alpha_composite(black)
     return frame.convert("RGB")
 
 
@@ -933,8 +940,9 @@ def build_music(duration):
         length = min(2.6, duration - pos)
         seg_n = int(length * SR)
         st = np.arange(seg_n) / SR
-        env = np.exp(-st * 2.4) * (0.5 - 0.5 * np.cos(np.linspace(0, np.pi, min(len(st), 1200))))
-        env[: len(env)] = env
+        env = np.exp(-st * 2.4)
+        attack_n = min(seg_n, int(0.04 * SR))
+        env[:attack_n] *= np.linspace(0, 1, attack_n)
         tone = np.sin(2 * np.pi * freq * st) + 0.3 * np.sin(2 * np.pi * freq * 2.01 * st)
         tone *= env * 0.035
         i0 = int(pos * SR)
@@ -1094,11 +1102,8 @@ def main():
     try:
         for f in range(total_frames):
             t = f / FPS
-            idx = 0
-            for i in range(len(scenes)):
-                if t < starts[i] + durations[i] - transition or i == len(scenes) - 1:
-                    idx = i
-                    break
+            idx = max(0, bisect_right(starts, t + 1e-9) - 1)
+            idx = min(idx, len(scenes) - 1)
             local = t - starts[idx]
             frame = scenes[idx](local, durations[idx])
 
@@ -1116,6 +1121,10 @@ def main():
                 k = f / (0.7 * FPS)
                 black = Image.new("RGB", (W, H), (0, 0, 0))
                 frame = Image.blend(black, frame, smoothstep(k))
+            remaining = total - t
+            if remaining < 1.2:
+                black = Image.new("RGB", (W, H), (0, 0, 0))
+                frame = Image.blend(frame, black, smoothstep(1 - remaining / 1.2))
 
             proc.stdin.write(frame.tobytes())
             if f % 120 == 0:
